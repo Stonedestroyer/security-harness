@@ -1,0 +1,34 @@
+#!/bin/sh
+# security-harness pre-commit hook: blocks commits containing secrets and
+# audits dependencies when dependency files change.
+# Enable with: python harness.py install-hooks
+ROOT="$(git rev-parse --show-toplevel)"
+PY=""
+for c in python3 python py; do
+  if command -v "$c" >/dev/null 2>&1 && "$c" -c 'import sys; sys.exit(0 if sys.version_info >= (3, 9) else 1)' >/dev/null 2>&1; then
+    PY="$c"; break
+  fi
+done
+if [ -z "$PY" ]; then
+  echo "pre-commit: Python 3.9+ not found - cannot scan for secrets. Install Python." >&2
+  exit 1
+fi
+
+"$PY" "$ROOT/harness.py" secrets --staged --path "$ROOT" || {
+  echo "" >&2
+  echo "Commit blocked by the secret scanner. Do NOT use --no-verify; fix the finding." >&2
+  exit 1
+}
+
+if git diff --cached --name-only | grep -Eq '(^|/)(package(-lock)?\.json|npm-shrinkwrap\.json|yarn\.lock|pnpm-lock\.yaml|requirements[^/]*\.txt|pyproject\.toml|poetry\.lock|uv\.lock)$'; then
+  echo "pre-commit: dependency files changed - running a quick vulnerability audit..."
+  "$PY" "$ROOT/harness.py" audit "$ROOT" --no-outdated --fail-on critical
+  status=$?
+  if [ "$status" -eq 1 ]; then
+    echo "Commit blocked: a CRITICAL vulnerability is present in your dependencies (see above)." >&2
+    exit 1
+  elif [ "$status" -ne 0 ]; then
+    echo "pre-commit: audit could not complete (offline?). Run 'python harness.py audit' before pushing." >&2
+  fi
+fi
+exit 0

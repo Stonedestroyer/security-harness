@@ -1,0 +1,17 @@
+# Copy to your project's .npmrc (project-level, safe to commit: contains no tokens).
+# Never put auth tokens in a committed .npmrc - use the NPM_TOKEN env var instead.
+
+# Don't run arbitrary install scripts from dependencies. Packages that genuinely
+# need a build step can be run explicitly (`npm rebuild <pkg>`).
+ignore-scripts=true
+
+# Always record exact versions and keep the lockfile authoritative.
+save-exact=true
+package-lock=true
+
+# Fail installs on known-vulnerable deps at or above this level.
+audit-level=high
+
+# Only talk to the official registry over HTTPS.
+registry=https://registry.npmjs.org/
+strict-ssl=true
