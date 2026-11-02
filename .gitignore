@@ -1,0 +1,39 @@
+# --- Secrets: never commit these -----------------------------------------
+.env
+.env.*
+!.env.example
+!.env.sample
+!.env.template
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore
+id_rsa*
+id_dsa*
+id_ecdsa*
+id_ed25519*
+.npmrc
+.pypirc
+.netrc
+credentials.json
+service-account*.json
+*.tfstate
+*.tfstate.*
+secrets.*
+
+# --- Claude Code: personal settings stay local -----------------------------
+.claude/settings.local.json
+CLAUDE.local.md
+
+# --- Build / tooling -------------------------------------------------------
+__pycache__/
+*.pyc
+.venv/
+venv/
+node_modules/
+dist/
+build/
+.DS_Store
+Thumbs.db
